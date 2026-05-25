@@ -1,0 +1,117 @@
+@model KullaniciKayitViewDto
+@{
+    ViewData["Title"] = Model.Ad + " - Detay";
+    var badgeClass = Model.Durum switch
+    {
+        OkumaDurumu.Okunuyor => "bg-primary",
+        OkumaDurumu.Tamamlandi => "bg-success",
+        OkumaDurumu.Okunacak => "bg-secondary",
+        OkumaDurumu.YarimBirakildi => "bg-warning text-dark",
+        _ => "bg-secondary"
+    };
+    var durumText = Model.Durum switch
+    {
+        OkumaDurumu.Okunuyor => "Okunuyor",
+        OkumaDurumu.Tamamlandi => "Tamamlandı",
+        OkumaDurumu.Okunacak => "Okunacak",
+        OkumaDurumu.YarimBirakildi => "Yarım Bırakıldı",
+        _ => "Bilinmiyor"
+    };
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-9">
+        <div class="card shadow-sm border-0">
+            <div class="row g-0">
+                <div class="col-md-4">
+                    @if (Model.KapakVarMi)
+                    {
+                        <img src="@Url.Action("Gorsel", "Katalog", new { id = Model.MangaId })"
+                             class="img-fluid rounded-start h-100" style="object-fit:cover;" alt="@Model.Ad" />
+                    }
+                    else
+                    {
+                        <div class="d-flex align-items-center justify-content-center rounded-start"
+                             style="min-height:320px; background-color: var(--border-color);">
+                            <i class="bi bi-image display-1" style="color: var(--text-muted);"></i>
+                        </div>
+                    }
+                </div>
+                <div class="col-md-8">
+                    <div class="card-body p-4">
+                        <h3 class="card-title fw-bold">@Model.Ad</h3>
+                        <hr />
+
+                        <h6 class="text-muted mb-2"><i class="bi bi-info-circle me-1"></i>Manga Bilgileri</h6>
+                        <div class="row mb-2">
+                            <div class="col-4 fw-semibold">Yazar:</div>
+                            <div class="col-8">@(Model.Yazar ?? "-")</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-4 fw-semibold">Tür:</div>
+                            <div class="col-8">@(Model.Tur ?? "-")</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-4 fw-semibold">Yayın Yılı:</div>
+                            <div class="col-8">@(Model.YayinYili?.ToString() ?? "-")</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-4 fw-semibold">Toplam Bölüm:</div>
+                            <div class="col-8">@(Model.ToplamBolum?.ToString() ?? "-")</div>
+                        </div>
+
+                        <hr />
+                        <h6 class="text-muted mb-2"><i class="bi bi-journal-bookmark me-1"></i>Okuma Kaydım</h6>
+                        <div class="row mb-2">
+                            <div class="col-4 fw-semibold">Durum:</div>
+                            <div class="col-8"><span class="badge @badgeClass">@durumText</span></div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-4 fw-semibold">Okunan Bölüm:</div>
+                            <div class="col-8">@Model.OkunanBolum / @(Model.ToplamBolum?.ToString() ?? "?")</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-4 fw-semibold">Puan:</div>
+                            <div class="col-8">
+                                @if (Model.Puan.HasValue)
+                                {
+                                    <span class="text-warning fw-semibold">
+                                        <i class="bi bi-star-fill"></i> @Model.Puan / 10
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Puanlanmamış</span>
+                                }
+                            </div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-4 fw-semibold">Eklenme:</div>
+                            <div class="col-8">@Model.EklenmeTarihi.ToString("dd.MM.yyyy HH:mm")</div>
+                        </div>
+
+                        @if (!string.IsNullOrWhiteSpace(Model.Ozet))
+                        {
+                            <hr />
+                            <h6 class="text-muted mb-2"><i class="bi bi-card-text me-1"></i>Özet</h6>
+                            <p style="color: var(--text-muted);">@Model.Ozet</p>
+                        }
+
+                        <hr />
+                        <div class="d-flex gap-2">
+                            <a asp-action="Duzenle" asp-route-kayitId="@Model.Id" class="btn btn-warning">
+                                <i class="bi bi-pencil me-1"></i>Düzenle
+                            </a>
+                            <a asp-action="Sil" asp-route-kayitId="@Model.Id" class="btn btn-outline-danger">
+                                <i class="bi bi-trash me-1"></i>Sil
+                            </a>
+                            <a asp-action="Listem" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left me-1"></i>Kütüphaneme Dön
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

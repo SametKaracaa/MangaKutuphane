@@ -1,0 +1,152 @@
+@model KullaniciListemViewModel
+@{
+    ViewData["Title"] = "Kütüphanem";
+    var turler = ViewBag.Turler as List<string> ?? new List<string>();
+    var yazarlar = ViewBag.Yazarlar as List<string> ?? new List<string>();
+}
+
+<datalist id="turlerList">
+    @foreach (var t in turler)
+    {
+        <option value="@t"></option>
+    }
+</datalist>
+<datalist id="yazarlarList">
+    @foreach (var y in yazarlar)
+    {
+        <option value="@y"></option>
+    }
+</datalist>
+
+<h2 class="mb-4"><i class="bi bi-bookshelf me-2"></i>Kütüphanem</h2>
+
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+        <form asp-action="Listem" method="get" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label">Manga Adı</label>
+                <input type="text" name="ad" value="@Model.Ad"
+                       class="form-control" placeholder="Naruto, Bleach..." autocomplete="off" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Tür</label>
+                <input type="text" name="tur" value="@Model.Tur"
+                       list="turlerList" class="form-control"
+                       placeholder="Action..." autocomplete="off" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Yazar</label>
+                <input type="text" name="yazar" value="@Model.Yazar"
+                       list="yazarlarList" class="form-control"
+                       placeholder="Yazar..." autocomplete="off" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Yayın Yılı</label>
+                <input type="number" name="yayinYili" value="@Model.YayinYili"
+                       class="form-control" placeholder="2020" autocomplete="off" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Durum</label>
+                <select name="durum" class="form-select">
+                    <option value="">Tümü</option>
+                    <option value="0" selected="@(Model.Durum == OkumaDurumu.Okunacak)">Okunacak</option>
+                    <option value="1" selected="@(Model.Durum == OkumaDurumu.Okunuyor)">Okunuyor</option>
+                    <option value="2" selected="@(Model.Durum == OkumaDurumu.Tamamlandi)">Tamamlandı</option>
+                    <option value="3" selected="@(Model.Durum == OkumaDurumu.YarimBirakildi)">Yarım Bırakıldı</option>
+                </select>
+            </div>
+            <div class="col-md-1 d-flex gap-2">
+                <button type="submit" class="btn btn-outline-primary w-100" title="Filtrele">
+                    <i class="bi bi-funnel"></i>
+                </button>
+                <a asp-action="Listem" class="btn btn-outline-secondary w-100" title="Temizle">
+                    <i class="bi bi-x-circle"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (Model.Kayitlar.Count == 0)
+{
+    <div class="text-center py-5">
+        <i class="bi bi-bookshelf display-1" style="color: var(--text-muted);"></i>
+        <p class="mt-3 fs-5" style="color: var(--text-muted);">Kütüphanenizde manga yok.</p>
+        <p style="color: var(--text-muted);">
+            "Kütüphaneye Ekle" butonuyla sistemdeki bir mangayı seçip okuma bilgilerinizle birlikte kaydedebilirsiniz.
+        </p>
+        <a asp-action="Ekle" class="btn btn-primary mt-2">
+            <i class="bi bi-plus-circle me-1"></i>Kütüphaneye Ekle
+        </a>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var k in Model.Kayitlar)
+        {
+            var badgeClass = k.Durum switch
+            {
+                OkumaDurumu.Okunuyor => "bg-primary",
+                OkumaDurumu.Tamamlandi => "bg-success",
+                OkumaDurumu.Okunacak => "bg-secondary",
+                OkumaDurumu.YarimBirakildi => "bg-warning text-dark",
+                _ => "bg-secondary"
+            };
+            var durumText = k.Durum switch
+            {
+                OkumaDurumu.Okunuyor => "Okunuyor",
+                OkumaDurumu.Tamamlandi => "Tamamlandı",
+                OkumaDurumu.Okunacak => "Okunacak",
+                OkumaDurumu.YarimBirakildi => "Yarım Bırakıldı",
+                _ => "Bilinmiyor"
+            };
+            <div class="col-md-4 col-lg-3">
+                <div class="card h-100 shadow-sm border-0 manga-card">
+                    @if (k.KapakVarMi)
+                    {
+                        <img src="@Url.Action("Gorsel", "Katalog", new { id = k.MangaId })"
+                             class="card-img-top manga-cover" alt="@k.Ad" />
+                    }
+                    else
+                    {
+                        <div class="card-img-top manga-cover-placeholder d-flex align-items-center justify-content-center">
+                            <i class="bi bi-image display-4" style="color: var(--text-muted);"></i>
+                        </div>
+                    }
+                    <div class="card-body d-flex flex-column">
+                        <h6 class="card-title fw-bold text-truncate" title="@k.Ad">@k.Ad</h6>
+                        <small class="text-muted">@k.Yazar</small>
+                        <small class="text-muted">@k.Tur</small>
+                        <span class="badge @badgeClass mt-2 align-self-start">@durumText</span>
+                        <small class="text-muted mt-2">
+                            <i class="bi bi-bookmark me-1"></i>@k.OkunanBolum / @(k.ToplamBolum?.ToString() ?? "?") Bölüm
+                        </small>
+                        @if (k.Puan.HasValue)
+                        {
+                            <small class="text-warning mt-1">
+                                <i class="bi bi-star-fill me-1"></i>@k.Puan / 10
+                            </small>
+                        }
+                        <div class="mt-auto pt-3">
+                            <div class="btn-group btn-group-sm w-100">
+                                <a asp-action="Detay" asp-route-kayitId="@k.Id"
+                                   class="btn btn-outline-info" title="Görüntüle">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a asp-action="Duzenle" asp-route-kayitId="@k.Id"
+                                   class="btn btn-outline-warning" title="Düzenle">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a asp-action="Sil" asp-route-kayitId="@k.Id"
+                                   class="btn btn-outline-danger" title="Sil">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

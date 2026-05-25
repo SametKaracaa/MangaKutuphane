@@ -1,0 +1,76 @@
+@model MangaAdminCreateViewModel
+@{
+    ViewData["Title"] = "Yeni Manga Ekle";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h3 class="mb-4"><i class="bi bi-plus-circle me-2"></i>Yeni Manga Ekle</h3>
+
+                <form asp-area="Admin" asp-controller="AdminManga" asp-action="Create" method="post" enctype="multipart/form-data">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Ad" class="form-label"></label>
+                        <input asp-for="Ad" class="form-control" />
+                        <span asp-validation-for="Ad" class="text-danger"></span>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="Yazar" class="form-label"></label>
+                            <input asp-for="Yazar" class="form-control" />
+                            <span asp-validation-for="Yazar" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Tur" class="form-label"></label>
+                            <input asp-for="Tur" class="form-control" />
+                            <span asp-validation-for="Tur" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="YayinYili" class="form-label"></label>
+                            <input asp-for="YayinYili" class="form-control" type="number" />
+                            <span asp-validation-for="YayinYili" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="ToplamBolum" class="form-label"></label>
+                            <input asp-for="ToplamBolum" class="form-control" type="number" />
+                            <span asp-validation-for="ToplamBolum" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Ozet" class="form-label"></label>
+                        <textarea asp-for="Ozet" class="form-control" rows="4"></textarea>
+                        <span asp-validation-for="Ozet" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="KapakDosyasi" class="form-label"></label>
+                        <input asp-for="KapakDosyasi" type="file" accept="image/*" class="form-control" />
+                        <small class="text-muted">İzin verilen tipler: JPG, PNG, WEBP, GIF (max 5 MB).</small>
+                        <span asp-validation-for="KapakDosyasi" class="text-danger d-block"></span>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle me-1"></i>Kaydet
+                        </button>
+                        <a asp-area="Admin" asp-controller="AdminManga" asp-action="Index" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left me-1"></i>İptal
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

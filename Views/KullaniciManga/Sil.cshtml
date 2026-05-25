@@ -1,0 +1,38 @@
+@model KullaniciKayitViewDto
+@{
+    ViewData["Title"] = "Listeden Kaldır";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-danger">
+            <div class="card-body p-4 text-center">
+                <i class="bi bi-exclamation-triangle display-3 text-danger"></i>
+                <h4 class="mt-3">Kütüphaneden Çıkar</h4>
+                <p style="color: var(--text-muted);">
+                    <strong>"@Model.Ad"</strong> mangasını kütüphanenizden çıkarmak istediğinize emin misiniz?
+                    Manga sistem kataloğundan silinmez — sadece kendi listenizden kaldırılır.
+                </p>
+
+                @if (Model.KapakVarMi)
+                {
+                    <img src="@Url.Action("Gorsel", "Katalog", new { id = Model.MangaId })"
+                         alt="@Model.Ad" class="img-thumbnail my-3" style="max-height:200px;" />
+                }
+
+                <form asp-action="Sil" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="kayitId" value="@Model.Id" />
+                    <div class="d-flex justify-content-center gap-2 mt-3">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash me-1"></i>Evet, Kaldır
+                        </button>
+                        <a asp-action="Detay" asp-route-kayitId="@Model.Id" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-circle me-1"></i>İptal
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

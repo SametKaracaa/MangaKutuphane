@@ -1,0 +1,161 @@
+@model MangaFilterViewModel
+@{
+    ViewData["Title"] = "Mangaları Yönet";
+    var turler = ViewBag.Turler as List<string> ?? new List<string>();
+    var yazarlar = ViewBag.Yazarlar as List<string> ?? new List<string>();
+}
+
+<datalist id="turlerList">
+    @foreach (var t in turler)
+    {
+        <option value="@t"></option>
+    }
+</datalist>
+<datalist id="yazarlarList">
+    @foreach (var y in yazarlar)
+    {
+        <option value="@y"></option>
+    }
+</datalist>
+
+<h2 class="mb-4"><i class="bi bi-collection me-2"></i>Manga Kataloğu</h2>
+
+@Html.AntiForgeryToken()
+
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+        <form asp-area="Admin" asp-controller="AdminManga" asp-action="Index" method="get"
+              class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label">Manga Adı</label>
+                <input type="text" id="filterAd" name="ad" value="@Model.Ad"
+                       class="form-control" placeholder="Naruto, Bleach..." autocomplete="off" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Tür</label>
+                <input type="text" id="filterTur" name="tur" value="@Model.Tur"
+                       list="turlerList" class="form-control"
+                       placeholder="Action, Adventure..." autocomplete="off" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Yazar</label>
+                <input type="text" id="filterYazar" name="yazar" value="@Model.Yazar"
+                       list="yazarlarList" class="form-control"
+                       placeholder="Oda, Kishimoto..." autocomplete="off" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Yayın Yılı</label>
+                <input type="number" id="filterYayinYili" name="yayinYili" value="@Model.YayinYili"
+                       class="form-control" placeholder="2020" autocomplete="off" />
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-outline-primary flex-grow-1">
+                    <i class="bi bi-funnel"></i>
+                </button>
+                <a asp-area="Admin" asp-controller="AdminManga" asp-action="Index"
+                   class="btn btn-outline-secondary flex-grow-1" title="Temizle">
+                    <i class="bi bi-x-circle"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@* ============================================================
+   BÖLÜM 1: SİSTEM KATALOĞU (admin'in eklediği — yönetilebilir)
+   ============================================================ *@
+<h5 class="mb-3 text-muted">
+    <i class="bi bi-shield-check me-1"></i>Sistem Kataloğu (Yönetilebilir)
+    <span class="badge bg-dark ms-1">@Model.ToplamKayit</span>
+</h5>
+
+@if (Model.Mangalar.Count == 0)
+{
+    <div class="alert alert-info mb-4">
+        Sistem kataloğunda manga yok. "Yeni Manga Ekle" ile manga ekleyebilir
+        veya aşağıdaki Jikan kataloğundan "Sisteme Aktar" yapabilirsiniz.
+    </div>
+}
+else
+{
+    <div class="row g-4 mb-4">
+        @foreach (var manga in Model.Mangalar)
+        {
+            <div class="col-md-4 col-lg-3">
+                <div class="card h-100 shadow-sm border-0">
+                    @if (manga.KapakVarMi)
+                    {
+                        <img src="@Url.Action("Gorsel", "AdminManga", new { area = "Admin", id = manga.Id })"
+                             class="card-img-top" style="height:280px; object-fit:cover;" alt="@manga.Ad" />
+                    }
+                    else
+                    {
+                        <div class="card-img-top d-flex align-items-center justify-content-center"
+                             style="height:280px; background:#eee;">
+                            <i class="bi bi-image display-4 text-muted"></i>
+                        </div>
+                    }
+                    <div class="card-body d-flex flex-column">
+                        <h6 class="card-title fw-bold text-truncate" title="@manga.Ad">@manga.Ad</h6>
+                        <small class="text-muted">@manga.Yazar</small>
+                        <small class="text-muted">@manga.Tur</small>
+                        <small class="text-muted mt-1">@(manga.YayinYili?.ToString() ?? "-")</small>
+                        <div class="mt-auto pt-3">
+                            <div class="btn-group btn-group-sm w-100">
+                                <a asp-action="Details" asp-route-id="@manga.Id"
+                                   class="btn btn-outline-info" title="Detay">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a asp-action="Edit" asp-route-id="@manga.Id"
+                                   class="btn btn-outline-warning" title="Düzenle">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a asp-action="Delete" asp-route-id="@manga.Id"
+                                   class="btn btn-outline-danger" title="Sil">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    @if (Model.ToplamSayfa > 1)
+    {
+        <nav class="mb-4">
+            <ul class="pagination justify-content-center">
+                @for (int i = 1; i <= Model.ToplamSayfa; i++)
+                {
+                    <li class="page-item @(i == Model.Sayfa ? "active" : "")">
+                        <a class="page-link"
+                           asp-action="Index"
+                           asp-route-sayfa="@i"
+                           asp-route-ad="@Model.Ad"
+                           asp-route-tur="@Model.Tur"
+                           asp-route-yazar="@Model.Yazar"
+                           asp-route-yayinYili="@Model.YayinYili">@i</a>
+                    </li>
+                }
+            </ul>
+        </nav>
+    }
+}
+
+@* ============================================================
+   BÖLÜM 2: JİKAN KATALOĞU (client-side AJAX — tüm Jikan DB)
+   ============================================================ *@
+<h4 class="mt-5"><i class="bi bi-globe me-2"></i>Jikan Kataloğu</h4>
+<p class="text-muted">
+    Üstteki filtre alanları ile <strong>tüm Jikan veritabanında</strong> arama yapabilirsiniz.
+    Her tuşa basışta yarım saniye debounce ile sorgu atılır. Sonuçlar sayfalama ile gezilir.
+    "Sisteme Aktar" butonu ile manga kapağıyla birlikte yerel kataloğa eklenir.
+</p>
+
+<div id="jikanCatalogContainer" class="row"></div>
+<div id="jikanPager" class="mt-3"></div>
+
+@section Scripts {
+    <script src="~/js/admin-jikan.js"></script>
+}

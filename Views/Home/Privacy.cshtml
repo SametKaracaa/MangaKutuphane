@@ -1,0 +1,36 @@
+@{
+    ViewData["Title"] = "Gizlilik Politikası";
+}
+
+<h2><i class="bi bi-shield-lock me-2"></i>Gizlilik Politikası</h2>
+<hr />
+
+<p>
+    Manga Kütüphanesi uygulaması, kullanıcılarının gizliliğine önem verir. Bu sayfada
+    sisteminizde hangi verilerin tutulduğunu ve nasıl korunduğunu açıklıyoruz.
+</p>
+
+<h5 class="mt-4">Toplanan Veriler</h5>
+<p>
+    Kayıt sırasında ad soyadınız, e-posta adresiniz ve şifreniz alınır. Bunlara ek olarak
+    uygulamayı kullandığınız sürece kataloğa eklediğiniz mangaların okuma kayıtları
+    (okunan bölüm, durum, puan) ve tercih ettiğiniz tema bilgisi profilinize bağlı
+    olarak saklanır. E-posta adresiniz sadece oturum açma kimliği olarak kullanılır;
+    pazarlama amaçlı kullanılmaz.
+</p>
+
+<h5 class="mt-4">Şifrelerin Saklanması</h5>
+<p>
+    Şifreler veritabanında <strong>açık metin olarak saklanmaz</strong>. ASP.NET Core
+    Identity altyapısı şifreleri PBKDF2 algoritmasıyla tuzlayıp özetler (hash) ve yalnızca
+    bu özetleri saklar. Bu sayede veritabanına yetkisiz erişim olsa bile gerçek şifreniz
+    okunamaz. 5 başarısız giriş denemesinden sonra hesabınız 5 dakika boyunca otomatik
+    olarak kilitlenir.
+</p>
+
+<h5 class="mt-4">Verilerinizi Silme</h5>
+<p>
+    Hesabınızın silinmesini talep ederseniz, hesabınıza bağlı tüm okuma kayıtları
+    veritabanından kalıcı olarak silinir. Manga kataloğu tüm kullanıcılar için ortak
+    olduğundan, kataloğu yalnızca admin yetkili kullanıcılar düzenleyebilir.
+</p>

@@ -1,0 +1,314 @@
+/* =============================================
+   MANGA KÜTÜPHANESİ - TEMA MOTORU
+   Bootstrap 5 üzerine özelleştirmeler
+   ============================================= */
+
+/* =============================================
+   1. TEMA PALETLERİ (CSS Custom Properties)
+   ============================================= */
+:root {
+    --bg-color:       #f8f9fa;
+    --text-color:     #212529;
+    --text-muted:     #6c757d;
+    --card-bg:        #ffffff;
+    --border-color:   rgba(0,0,0,.125);
+    --input-bg:       #ffffff;
+    --navbar-bg:      #212529;
+    --navbar-text:    #ffffff;
+    --dropdown-bg:    #ffffff;
+    --dropdown-text:  #212529;
+    --overlay-opacity: 0;
+}
+
+:root[data-theme="light"] {
+    --bg-color:       #f8f9fa;
+    --text-color:     #212529;
+    --text-muted:     #6c757d;
+    --card-bg:        #ffffff;
+    --border-color:   rgba(0,0,0,.125);
+    --input-bg:       #ffffff;
+    --navbar-bg:      #212529;
+    --navbar-text:    #ffffff;
+    --dropdown-bg:    #ffffff;
+    --dropdown-text:  #212529;
+}
+
+:root[data-theme="dark"] {
+    --bg-color:       #1e1e2e;
+    --text-color:     #cdd6f4;
+    --text-muted:     #a6adc8;
+    --card-bg:        #313244;
+    --border-color:   #45475a;
+    --input-bg:       #313244;
+    --navbar-bg:      #11111b;
+    --navbar-text:    #cdd6f4;
+    --dropdown-bg:    #313244;
+    --dropdown-text:  #cdd6f4;
+}
+
+:root[data-theme="space"] {
+    --bg-color:       #0a0e1a;
+    --text-color:     #e2e8f7;
+    --text-muted:     #94a3b8;
+    --card-bg:        #111827;
+    --border-color:   #1e3a5f;
+    --input-bg:       #111827;
+    --navbar-bg:      #060913;
+    --navbar-text:    #e2e8f7;
+    --dropdown-bg:    #111827;
+    --dropdown-text:  #e2e8f7;
+}
+
+:root[data-theme="pillarmen"] {
+    --bg-color:       #2d261a;
+    --text-color:     #e0cfa5;
+    --text-muted:     #c4a96e;
+    --card-bg:        #3a3328;
+    --border-color:   #5a4d35;
+    --input-bg:       #3a3328;
+    --navbar-bg:      #1a160f;
+    --navbar-text:    #e0cfa5;
+    --dropdown-bg:    #3a3328;
+    --dropdown-text:  #e0cfa5;
+    --menacing-accent: #7c385f;
+}
+
+/* =============================================
+   2. GLOBAL TEMA UYGULAMASI
+   ============================================= */
+html, body {
+    background-color: var(--bg-color) !important;
+    color: var(--text-color) !important;
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* =============================================
+   3. BOOTSTRAP KABA KUVVET EZMELERİ
+   Tüm temalarda kart, input, metin renkleri
+   ============================================= */
+
+/* Kartlar */
+.card {
+    background-color: var(--card-bg) !important;
+    border-color: var(--border-color) !important;
+    color: var(--text-color) !important;
+}
+.card-body, .card-header, .card-footer {
+    color: var(--text-color) !important;
+}
+.card-title {
+    color: var(--text-color) !important;
+}
+
+/* Yazılar */
+h1, h2, h3, h4, h5, h6 {
+    color: var(--text-color) !important;
+}
+p, span, div, li, td, th {
+    color: inherit;
+}
+.text-muted, small {
+    color: var(--text-muted) !important;
+}
+label {
+    color: var(--text-color) !important;
+}
+a:not(.btn):not(.nav-link):not(.navbar-brand):not(.dropdown-item) {
+    color: var(--text-color);
+}
+
+/* Form Elementleri */
+.form-control, .form-select {
+    background-color: var(--input-bg) !important;
+    color: var(--text-color) !important;
+    border-color: var(--border-color) !important;
+}
+.form-control:focus, .form-select:focus {
+    background-color: var(--input-bg) !important;
+    color: var(--text-color) !important;
+    border-color: var(--menacing-accent, #86b7fe) !important;
+    box-shadow: 0 0 0 0.25rem rgba(134, 183, 254, 0.25) !important;
+}
+.form-control::placeholder {
+    color: var(--text-muted) !important;
+    opacity: 0.75;
+}
+.form-control[readonly] {
+    background-color: var(--card-bg) !important;
+    color: var(--text-muted) !important;
+}
+
+/* List Group */
+.list-group-item {
+    background-color: var(--card-bg) !important;
+    color: var(--text-color) !important;
+    border-color: var(--border-color) !important;
+}
+.list-group-item:hover {
+    background-color: var(--border-color) !important;
+}
+
+/* Dropdown Menü */
+.dropdown-menu {
+    background-color: var(--dropdown-bg) !important;
+    border-color: var(--border-color) !important;
+}
+.dropdown-item {
+    color: var(--dropdown-text) !important;
+}
+.dropdown-item:hover, .dropdown-item:focus {
+    background-color: var(--border-color) !important;
+    color: var(--dropdown-text) !important;
+}
+.dropdown-divider {
+    border-color: var(--border-color) !important;
+}
+
+/* HR */
+hr {
+    border-color: var(--border-color) !important;
+    opacity: 0.5;
+}
+
+/* Alert */
+.alert {
+    color: inherit;
+}
+
+/* =============================================
+   4. NAVBAR
+   ============================================= */
+.navbar {
+    background-color: var(--navbar-bg) !important;
+    position: relative !important;
+    z-index: 1030 !important;
+}
+.navbar-brand, .nav-link {
+    color: var(--navbar-text) !important;
+}
+.navbar-brand:hover, .nav-link:hover {
+    color: var(--text-muted) !important;
+    opacity: 0.85;
+}
+.navbar-toggler {
+    border-color: var(--border-color) !important;
+}
+
+/* =============================================
+   5. MANGA KARTLARI
+   ============================================= */
+.manga-card {
+    transition: transform 0.2s ease, box-shadow 0.25s ease;
+    border-radius: 12px !important;
+    overflow: hidden;
+}
+.manga-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35) !important;
+}
+.manga-cover {
+    height: 280px;
+    object-fit: cover;
+    width: 100%;
+}
+.manga-cover-placeholder {
+    height: 280px;
+    background-color: var(--border-color) !important;
+}
+
+/* =============================================
+   6. API ARAMA DROPDOWN
+   ============================================= */
+#apiSonuclar {
+    background-color: var(--dropdown-bg) !important;
+}
+#apiSonuclar .list-group-item {
+    background-color: var(--dropdown-bg) !important;
+    cursor: pointer;
+    transition: filter 0.15s ease;
+    border-left: none;
+    border-right: none;
+}
+/* Hover: opak arka plan + hafif koyulaştırma (arkadaki form sızmasın) */
+#apiSonuclar .list-group-item:hover {
+    background-color: var(--dropdown-bg) !important;
+    filter: brightness(0.93);
+}
+/* Koyu temalarda koyulaştırma görünmez — bu yüzden parlatma uygula */
+:root[data-theme="dark"] #apiSonuclar .list-group-item:hover,
+:root[data-theme="space"] #apiSonuclar .list-group-item:hover,
+:root[data-theme="pillarmen"] #apiSonuclar .list-group-item:hover {
+    filter: brightness(1.25);
+}
+#apiSonuclar .api-result-img {
+    width: 50px;
+    height: 70px;
+    object-fit: cover;
+    border-radius: 4px;
+    flex-shrink: 0;
+}
+
+/* 7. PILLAR MEN OVERLAY — resim dosyası kullanılmıyor, HTML div kanjileri kullanılıyor */
+
+/* =============================================
+   8. GLOBAL Z-INDEX HİYERARŞİSİ (FOOLPROOF)
+   ============================================= */
+.navbar          { z-index: 1030 !important; }
+.dropdown-menu   { z-index: 1031 !important; }
+main             { position: relative; z-index: 1; }
+footer           { position: relative; z-index: 1; }
+
+/* =============================================
+   9. GENEL İYİLEŞTİRMELER
+   ============================================= */
+main {
+    flex: 1;
+}
+footer {
+    background-color: var(--navbar-bg) !important;
+    color: var(--navbar-text) !important;
+    margin-top: auto;
+}
+footer small {
+    color: var(--navbar-text) !important;
+    opacity: 0.75;
+}
+.btn {
+    border-radius: 8px;
+}
+.card {
+    border-radius: 12px !important;
+}
+.badge {
+    font-size: 0.75em;
+}
+
+/* =============================================
+   10. PİLLAR MEN — TEKİL KANJİ ÖĞELERİ
+   Her bir .pillarmen-kanji, image_2.png'i
+   arka plan olarak kullanan fixed konumlu bir divdir.
+   Razor döngüsüyle _Layout.cshtml'den oluşturulur.
+   ============================================= */
+
+/* Temel kanji öğesi sınıfı */
+.pillarmen-kanji {
+    position: fixed;
+    background-image: url('/images/image_2.png');
+    background-size: cover;
+    background-repeat: no-repeat;
+    opacity: 0.8 !important;
+    pointer-events: none !important; /* Tıklamaları engellemez */
+    z-index: 0;
+}
+
+/* İçerik kanjilerin altında ezilmesin */
+html[data-theme="pillarmen"] .navbar,
+html[data-theme="pillarmen"] main,
+html[data-theme="pillarmen"] footer {
+    position: relative;
+    z-index: 10;
+}

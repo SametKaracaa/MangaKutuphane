@@ -1,0 +1,52 @@
+@{
+    ViewData["Title"] = "Ana Sayfa";
+}
+
+<div class="text-center py-5">
+    <div class="mb-4">
+        <i class="bi bi-book-half display-1 text-primary"></i>
+    </div>
+    <h1 class="display-4 fw-bold">Manga Kütüphanesi</h1>
+    <p class="lead text-muted mt-3">
+        Okuduğunuz mangaları dijital kütüphanenizde yönetin.<br />
+        Kişisel listenizi oluşturun, okuma durumunuzu takip edin.
+    </p>
+    <div class="mt-4">
+        <a asp-controller="Account" asp-action="Register" class="btn btn-primary btn-lg me-2">
+            <i class="bi bi-person-plus me-1"></i>Kayıt Ol
+        </a>
+        <a asp-controller="Account" asp-action="Login" class="btn btn-outline-secondary btn-lg">
+            <i class="bi bi-box-arrow-in-right me-1"></i>Giriş Yap
+        </a>
+    </div>
+</div>
+
+<div class="row text-center mt-5 g-4">
+    <div class="col-md-4">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-body">
+                <i class="bi bi-search display-4 text-primary"></i>
+                <h5 class="card-title mt-3">Akıllı Arama</h5>
+                <p class="card-text text-muted">Jikan API ile manga arayın, bilgiler otomatik dolsun.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-body">
+                <i class="bi bi-collection display-4 text-success"></i>
+                <h5 class="card-title mt-3">Kütüphane Yönetimi</h5>
+                <p class="card-text text-muted">Mangalarınızı ekleyin, düzenleyin, filtreleyin.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-body">
+                <i class="bi bi-bar-chart display-4 text-warning"></i>
+                <h5 class="card-title mt-3">Okuma Takibi</h5>
+                <p class="card-text text-muted">Bölüm bölüm ilerlemenizi takip edin.</p>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,178 @@
+@{
+    ViewData["Title"] = "Dashboard";
+    var sonMangalar = ViewBag.SonMangalar as List<MangaKutuphane.Models.MangaListeDto> ?? new List<MangaKutuphane.Models.MangaListeDto>();
+    var kullanicilar = ViewBag.Kullanicilar as List<MangaKutuphane.Areas.Admin.ViewModels.KullaniciOzetViewModel> ?? new List<MangaKutuphane.Areas.Admin.ViewModels.KullaniciOzetViewModel>();
+    var toplamManga = (int)(ViewBag.ToplamManga ?? 0);
+    var toplamKullanici = (int)(ViewBag.ToplamKullanici ?? 0);
+}
+
+<h2 class="mb-4"><i class="bi bi-speedometer2 me-2"></i>Dashboard</h2>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <i class="bi bi-collection display-5 text-primary me-3"></i>
+                    <div>
+                        <h6 class="text-muted mb-1">Toplam Manga</h6>
+                        <h3 class="mb-0">@toplamManga</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <i class="bi bi-people display-5 text-success me-3"></i>
+                    <div>
+                        <h6 class="text-muted mb-1">Toplam Kullanıcı</h6>
+                        <h3 class="mb-0">@toplamKullanici</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <i class="bi bi-clock-history display-5 text-warning me-3"></i>
+                    <div>
+                        <h6 class="text-muted mb-1">Son Eklenenler</h6>
+                        <h3 class="mb-0">@sonMangalar.Count</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-dark text-light">
+        <i class="bi bi-clock-history me-2"></i>Son Eklenen 5 Manga
+    </div>
+    <div class="card-body p-0">
+        @if (sonMangalar.Count == 0)
+        {
+            <div class="text-center py-4 text-muted">
+                Henüz manga eklenmemiş.
+            </div>
+        }
+        else
+        {
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Ad</th>
+                        <th>Yazar</th>
+                        <th>Tür</th>
+                        <th>Yayın Yılı</th>
+                        <th>Eklenme</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var m in sonMangalar)
+                    {
+                        <tr>
+                            <td>@m.Id</td>
+                            <td>@m.Ad</td>
+                            <td>@(m.Yazar ?? "-")</td>
+                            <td>@(m.Tur ?? "-")</td>
+                            <td>@(m.YayinYili?.ToString() ?? "-")</td>
+                            <td>@m.EklenmeTarihi.ToString("dd.MM.yyyy")</td>
+                            <td>
+                                <a asp-area="Admin" asp-controller="AdminManga" asp-action="Edit" asp-route-id="@m.Id"
+                                   class="btn btn-sm btn-outline-warning">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>
+
+<div class="card shadow-sm border-0 mt-4">
+    <div class="card-header bg-dark text-light d-flex align-items-center justify-content-between">
+        <span><i class="bi bi-people me-2"></i>Kayıtlı Kullanıcılar</span>
+        <span class="badge bg-secondary">@kullanicilar.Count</span>
+    </div>
+    <div class="card-body p-0">
+        @if (kullanicilar.Count == 0)
+        {
+            <div class="text-center py-4 text-muted">
+                Henüz kullanıcı yok.
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Ad Soyad</th>
+                            <th>E-posta</th>
+                            <th>Roller</th>
+                            <th class="text-center">Kayıtlı Manga</th>
+                            <th class="text-center">E-posta</th>
+                            <th class="text-center">Durum</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var u in kullanicilar)
+                        {
+                            <tr>
+                                <td>@(string.IsNullOrWhiteSpace(u.TamAd) ? "-" : u.TamAd)</td>
+                                <td>@u.Email</td>
+                                <td>
+                                    @if (u.Roller.Count == 0)
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                    else
+                                    {
+                                        foreach (var r in u.Roller)
+                                        {
+                                            var cls = r == "Admin" ? "bg-danger" : "bg-primary";
+                                            <span class="badge @cls me-1">@r</span>
+                                        }
+                                    }
+                                </td>
+                                <td class="text-center">@u.KayitSayisi</td>
+                                <td class="text-center">
+                                    @if (u.EmailConfirmed)
+                                    {
+                                        <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Onaylı</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning text-dark"><i class="bi bi-exclamation-circle me-1"></i>Bekliyor</span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    @if (u.Kilitli)
+                                    {
+                                        <span class="badge bg-danger" title="Kilit bitişi: @u.LockoutEnd?.ToLocalTime().ToString("dd.MM.yyyy HH:mm")">
+                                            <i class="bi bi-lock me-1"></i>Kilitli
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-success"><i class="bi bi-unlock me-1"></i>Aktif</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,73 @@
+@model Manga
+@{
+    ViewData["Title"] = Model.Ad + " - Detay";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-9">
+        <div class="card shadow-sm border-0">
+            <div class="row g-0">
+                <div class="col-md-4">
+                    @if (Model.KapakGorseli != null && Model.KapakGorseli.Length > 0)
+                    {
+                        <img src="@Url.Action("Gorsel", "AdminManga", new { area = "Admin", id = Model.Id })"
+                             class="img-fluid rounded-start h-100" style="object-fit:cover;" alt="@Model.Ad" />
+                    }
+                    else
+                    {
+                        <div class="d-flex align-items-center justify-content-center rounded-start"
+                             style="min-height:320px; background-color:#eee;">
+                            <i class="bi bi-image display-1 text-muted"></i>
+                        </div>
+                    }
+                </div>
+                <div class="col-md-8">
+                    <div class="card-body p-4">
+                        <h3 class="card-title fw-bold">@Model.Ad</h3>
+                        <hr />
+                        <div class="row mb-2">
+                            <div class="col-4 fw-semibold">Yazar:</div>
+                            <div class="col-8">@(Model.Yazar ?? "-")</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-4 fw-semibold">Tür:</div>
+                            <div class="col-8">@(Model.Tur ?? "-")</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-4 fw-semibold">Yayın Yılı:</div>
+                            <div class="col-8">@(Model.YayinYili?.ToString() ?? "-")</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-4 fw-semibold">Toplam Bölüm:</div>
+                            <div class="col-8">@(Model.ToplamBolum?.ToString() ?? "-")</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-4 fw-semibold">Eklenme:</div>
+                            <div class="col-8">@Model.EklenmeTarihi.ToString("dd.MM.yyyy HH:mm")</div>
+                        </div>
+                        @if (!string.IsNullOrWhiteSpace(Model.Ozet))
+                        {
+                            <hr />
+                            <h6 class="fw-semibold">Özet</h6>
+                            <p class="text-muted">@Model.Ozet</p>
+                        }
+                        <hr />
+                        <div class="d-flex gap-2">
+                            <a asp-area="Admin" asp-controller="AdminManga" asp-action="Edit" asp-route-id="@Model.Id"
+                               class="btn btn-warning">
+                                <i class="bi bi-pencil me-1"></i>Düzenle
+                            </a>
+                            <a asp-area="Admin" asp-controller="AdminManga" asp-action="Delete" asp-route-id="@Model.Id"
+                               class="btn btn-outline-danger">
+                                <i class="bi bi-trash me-1"></i>Sil
+                            </a>
+                            <a asp-area="Admin" asp-controller="AdminManga" asp-action="Index" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left me-1"></i>Listeye Dön
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

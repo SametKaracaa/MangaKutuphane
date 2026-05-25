@@ -1,0 +1,377 @@
+@{
+    ViewData["Title"] = "Kütüphaneye Ekle";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-9">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h3 class="mb-4"><i class="bi bi-plus-circle me-2"></i>Kütüphaneye Manga Ekle</h3>
+
+                <form asp-action="Ekle" method="post" id="ekleForm">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="kaynak" id="selectedKaynak" value="" />
+                    <input type="hidden" name="mangaId" id="selectedMangaId" value="" />
+                    <input type="hidden" name="malId" id="selectedMalId" value="" />
+
+                    @* --- Canlı arama (AJAX dropdown) --- *@
+                    <div class="mb-3 position-relative">
+                        <label for="mangaSecimi" class="form-label fw-semibold">
+                            <i class="bi bi-search me-1"></i>Manga ara
+                        </label>
+                        <div class="input-group">
+                            <input type="text" id="mangaSecimi"
+                                   class="form-control form-control-lg"
+                                   placeholder="Naruto, Berserk, One Piece..."
+                                   autocomplete="off" autofocus />
+                            <span class="input-group-text d-none" id="aramaSpinner">
+                                <span class="spinner-border spinner-border-sm" role="status"></span>
+                            </span>
+                        </div>
+                        <div id="aramaSonuclari" class="list-group position-absolute w-100 shadow"
+                             style="z-index:1050; max-height:420px; overflow-y:auto; top:100%; display:none;"
+                             role="listbox"></div>
+                        <div id="secimUyari" class="form-text text-danger" style="display:none;">
+                            Devam etmek için arama sonuçlarından bir manga seçin.
+                        </div>
+                        <div class="form-text">
+                            Sistemdeki ve MyAnimeList (Jikan) kataloğundaki mangalar arasında arama yapar.
+                        </div>
+                    </div>
+
+                    @* --- Seçilen manganın bilgi kartı (manga seçilince JS doldurur) --- *@
+                    <div id="mangaBilgiKart" class="row g-3 mb-4 mt-3" style="display:none;">
+                        <div class="col-md-3">
+                            <img id="mangaKapak" src="" class="img-fluid rounded shadow-sm" alt=""
+                                 referrerpolicy="no-referrer" />
+                            <div id="mangaKapakPlaceholder"
+                                 class="align-items-center justify-content-center rounded shadow-sm"
+                                 style="height:180px; background-color: var(--border-color); display:none;">
+                                <i class="bi bi-image display-4" style="color: var(--text-muted);"></i>
+                            </div>
+                        </div>
+                        <div class="col-md-9">
+                            <h5 id="mangaAd" class="fw-bold mb-2"></h5>
+                            <span id="mangaKaynak" class="badge mb-2"></span>
+                            <div class="small mt-2" style="color: var(--text-muted);">
+                                <div><strong>Yazar:</strong> <span id="mangaYazar">-</span></div>
+                                <div><strong>Tür:</strong> <span id="mangaTur">-</span></div>
+                                <div><strong>Yayın Yılı:</strong> <span id="mangaYil">-</span></div>
+                                <div><strong>Toplam Bölüm:</strong> <span id="mangaToplam">-</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    @* --- Kişisel okuma kaydı --- *@
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Okunan Bölüm</label>
+                            <div class="input-group">
+                                <input type="number" id="okunanBolumInput" name="okunanBolum"
+                                       value="0" min="0" class="form-control" required />
+                                <span class="input-group-text" id="okunanMaxSuffix">/ ?</span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Okuma Durumu</label>
+                            <select id="durumSelect" name="durum" class="form-select" required>
+                                <option value="0" selected>Okunacak</option>
+                                <option value="1">Okunuyor</option>
+                                <option value="2">Tamamlandı</option>
+                                <option value="3">Yarım Bırakıldı</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Puan</label>
+                            <select name="puan" class="form-select">
+                                <option value="">Puan seç...</option>
+                                @for (int i = 1; i <= 10; i++)
+                                {
+                                    <option value="@i">@i / 10</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" id="kaydetBtn" class="btn btn-primary" disabled>
+                            <i class="bi bi-check-circle me-1"></i>Kütüphaneme Ekle
+                        </button>
+                        <a asp-action="Listem" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left me-1"></i>İptal
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const SEARCH_URL = '/api/manga/search';
+            const DEBOUNCE_MS = 500;
+            const MIN_QUERY_LEN = 2;
+
+            const OKUNACAK = '0';
+            const OKUNUYOR = '1';
+            const TAMAMLANDI = '2';
+            const YARIM_BIRAKILDI = '3';
+
+            const input = document.getElementById('mangaSecimi');
+            const sonuclarDiv = document.getElementById('aramaSonuclari');
+            const spinner = document.getElementById('aramaSpinner');
+            const uyari = document.getElementById('secimUyari');
+            const bilgiKart = document.getElementById('mangaBilgiKart');
+            const kapakImg = document.getElementById('mangaKapak');
+            const kapakPlaceholder = document.getElementById('mangaKapakPlaceholder');
+            const adEl = document.getElementById('mangaAd');
+            const kaynakEl = document.getElementById('mangaKaynak');
+            const yazarEl = document.getElementById('mangaYazar');
+            const turEl = document.getElementById('mangaTur');
+            const yilEl = document.getElementById('mangaYil');
+            const toplamEl = document.getElementById('mangaToplam');
+            const bolumInput = document.getElementById('okunanBolumInput');
+            const okunanMaxSuffix = document.getElementById('okunanMaxSuffix');
+            const durumSelect = document.getElementById('durumSelect');
+            const kaydetBtn = document.getElementById('kaydetBtn');
+            const form = document.getElementById('ekleForm');
+            const selectedKaynak = document.getElementById('selectedKaynak');
+            const selectedMangaId = document.getElementById('selectedMangaId');
+            const selectedMalId = document.getElementById('selectedMalId');
+
+            let debounceTimer = null;
+            let activeController = null;
+            let selectedManga = null;
+
+            // ---------- Yardımcılar ----------
+            function escapeHtml(s) {
+                if (s == null) return '';
+                return String(s)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function clearSelection() {
+                selectedManga = null;
+                selectedKaynak.value = '';
+                selectedMangaId.value = '';
+                selectedMalId.value = '';
+                bilgiKart.style.display = 'none';
+                kaydetBtn.disabled = true;
+                bolumInput.removeAttribute('max');
+                okunanMaxSuffix.textContent = '/ ?';
+            }
+
+            function applySelection(m) {
+                selectedManga = m;
+                selectedKaynak.value = m.isLocal ? 'local' : 'jikan';
+                selectedMangaId.value = m.isLocal && m.id != null ? String(m.id) : '';
+                selectedMalId.value = !m.isLocal && m.malId != null ? String(m.malId) : '';
+
+                adEl.textContent = m.ad || '';
+                yazarEl.textContent = m.yazar || '-';
+                turEl.textContent = m.tur || '-';
+                yilEl.textContent = m.yayinYili != null ? String(m.yayinYili) : '-';
+                toplamEl.textContent = m.toplamBolum != null ? String(m.toplamBolum) : '-';
+
+                if (m.isLocal) {
+                    kaynakEl.textContent = 'Sistem';
+                    kaynakEl.className = 'badge bg-secondary mb-2';
+                } else {
+                    kaynakEl.textContent = 'Jikan';
+                    kaynakEl.className = 'badge bg-info mb-2';
+                }
+
+                if (m.kapakUrl) {
+                    kapakImg.src = m.kapakUrl;
+                    kapakImg.alt = m.ad || '';
+                    kapakImg.style.display = '';
+                    kapakPlaceholder.style.display = 'none';
+                } else {
+                    kapakImg.style.display = 'none';
+                    kapakPlaceholder.style.display = 'flex';
+                }
+
+                if (typeof m.toplamBolum === 'number' && m.toplamBolum > 0) {
+                    bolumInput.setAttribute('max', String(m.toplamBolum));
+                    okunanMaxSuffix.textContent = `/ ${m.toplamBolum}`;
+                } else {
+                    bolumInput.removeAttribute('max');
+                    okunanMaxSuffix.textContent = '/ ?';
+                }
+
+                bilgiKart.style.display = '';
+                uyari.style.display = 'none';
+                kaydetBtn.disabled = false;
+            }
+
+            function renderResults(items) {
+                if (!items || items.length === 0) {
+                    sonuclarDiv.innerHTML = '<div class="list-group-item text-muted">Sonuç bulunamadı.</div>';
+                    sonuclarDiv.style.display = '';
+                    return;
+                }
+
+                sonuclarDiv.innerHTML = items.map((it, idx) => {
+                    const badgeClass = it.isLocal ? 'bg-secondary' : 'bg-info';
+                    const badgeText = it.isLocal ? 'Sistem' : 'Jikan';
+                    const kapakHtml = it.kapakUrl
+                        ? `<img src="${escapeHtml(it.kapakUrl)}"
+                                style="width:42px;height:60px;object-fit:cover;border-radius:4px;flex-shrink:0;"
+                                alt="" referrerpolicy="no-referrer" loading="lazy" />`
+                        : `<div style="width:42px;height:60px;background:#eee;border-radius:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                <i class="bi bi-image text-muted"></i>
+                           </div>`;
+
+                    return `
+                        <a href="#" class="list-group-item list-group-item-action d-flex align-items-center gap-3 result-item"
+                           data-index="${idx}" role="option">
+                            ${kapakHtml}
+                            <div class="flex-grow-1 text-truncate">
+                                <div class="fw-semibold text-truncate" title="${escapeHtml(it.ad)}">${escapeHtml(it.ad)}</div>
+                                <small class="text-muted text-truncate d-block">
+                                    ${escapeHtml(it.yazar || '-')} · ${escapeHtml(it.tur || '-')} · ${escapeHtml(it.yayinYili != null ? String(it.yayinYili) : '-')}
+                                </small>
+                            </div>
+                            <span class="badge ${badgeClass}">${badgeText}</span>
+                        </a>
+                    `;
+                }).join('');
+                sonuclarDiv.style.display = '';
+
+                sonuclarDiv.querySelectorAll('.result-item').forEach(a => {
+                    a.addEventListener('click', e => {
+                        e.preventDefault();
+                        const idx = parseInt(a.getAttribute('data-index'), 10);
+                        const item = items[idx];
+                        if (item) {
+                            input.value = item.ad;
+                            applySelection(item);
+                            sonuclarDiv.style.display = 'none';
+                            sonuclarDiv.innerHTML = '';
+                        }
+                    });
+                });
+            }
+
+            async function doSearch(q) {
+                const query = (q || '').trim();
+                if (query.length < MIN_QUERY_LEN) {
+                    sonuclarDiv.style.display = 'none';
+                    sonuclarDiv.innerHTML = '';
+                    spinner.classList.add('d-none');
+                    return;
+                }
+
+                if (activeController) activeController.abort();
+                activeController = new AbortController();
+                spinner.classList.remove('d-none');
+
+                try {
+                    const res = await fetch(
+                        `${SEARCH_URL}?q=${encodeURIComponent(query)}`,
+                        { signal: activeController.signal, headers: { 'Accept': 'application/json' } }
+                    );
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const items = await res.json();
+                    renderResults(items);
+                } catch (err) {
+                    if (err.name === 'AbortError') return;
+                    console.error('Arama hatası:', err);
+                    sonuclarDiv.innerHTML = `<div class="list-group-item text-danger small">Arama sırasında hata oluştu: ${escapeHtml(err.message)}</div>`;
+                    sonuclarDiv.style.display = '';
+                } finally {
+                    if (!activeController.signal.aborted) {
+                        spinner.classList.add('d-none');
+                    }
+                }
+            }
+
+            // ---------- Event'ler ----------
+            input.addEventListener('input', () => {
+                // Kullanıcı yeniden yazıyorsa eski seçimi sıfırla
+                if (selectedManga && input.value !== selectedManga.ad) {
+                    clearSelection();
+                }
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(() => doSearch(input.value), DEBOUNCE_MS);
+            });
+
+            input.addEventListener('focus', () => {
+                if (sonuclarDiv.innerHTML.trim().length > 0) {
+                    sonuclarDiv.style.display = '';
+                }
+            });
+
+            input.addEventListener('keydown', (e) => {
+                // Enter form submit'i tetiklemesin (seçim yapılana kadar)
+                if (e.key === 'Enter') {
+                    if (!selectedManga) {
+                        e.preventDefault();
+                    }
+                }
+                if (e.key === 'Escape') {
+                    sonuclarDiv.style.display = 'none';
+                }
+            });
+
+            // Dropdown dışına tıklanırsa kapat
+            document.addEventListener('click', (e) => {
+                if (!input.contains(e.target) && !sonuclarDiv.contains(e.target)) {
+                    sonuclarDiv.style.display = 'none';
+                }
+            });
+
+            // ---------- Okuma kaydı auto-sync ----------
+            function normalizeBolum() {
+                let v = parseInt(bolumInput.value, 10);
+                if (isNaN(v) || v < 0) v = 0;
+
+                const toplam = selectedManga && typeof selectedManga.toplamBolum === 'number'
+                    ? selectedManga.toplamBolum : 0;
+
+                if (toplam > 0 && v >= toplam) {
+                    bolumInput.value = toplam;
+                    durumSelect.value = TAMAMLANDI;
+                    return;
+                }
+
+                bolumInput.value = v;
+                if (durumSelect.value === YARIM_BIRAKILDI) return;
+                durumSelect.value = (v === 0) ? OKUNACAK : OKUNUYOR;
+            }
+
+            bolumInput.addEventListener('input', normalizeBolum);
+            bolumInput.addEventListener('blur', normalizeBolum);
+
+            durumSelect.addEventListener('change', () => {
+                const toplam = selectedManga && typeof selectedManga.toplamBolum === 'number'
+                    ? selectedManga.toplamBolum : 0;
+                if (durumSelect.value === TAMAMLANDI && toplam > 0) {
+                    bolumInput.value = toplam;
+                }
+            });
+
+            // ---------- Submit guard ----------
+            form.addEventListener('submit', (e) => {
+                if (!selectedManga) {
+                    e.preventDefault();
+                    uyari.style.display = '';
+                    input.focus();
+                    return;
+                }
+                // Submit butonunu pasifleştir (çift submit engelle)
+                kaydetBtn.disabled = true;
+                kaydetBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Kaydediliyor...';
+            });
+        })();
+    </script>
+}

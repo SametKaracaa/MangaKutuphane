@@ -1,0 +1,148 @@
+@model KullaniciKayitViewDto
+@{
+    var yeni = ViewBag.Yeni is bool b && b;
+    var baslik = yeni ? "Listeme Eklendi — Okuma Bilgilerini Gir" : "Okuma Kaydını Düzenle";
+    var ikon = yeni ? "bi-plus-circle" : "bi-pencil";
+    ViewData["Title"] = baslik;
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h3 class="mb-4"><i class="bi @ikon me-2"></i>@baslik</h3>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-3">
+                        @if (Model.KapakVarMi)
+                        {
+                            <img src="@Url.Action("Gorsel", "Katalog", new { id = Model.MangaId })"
+                                 class="img-fluid rounded" alt="@Model.Ad" />
+                        }
+                        else
+                        {
+                            <div class="d-flex align-items-center justify-content-center rounded"
+                                 style="height:180px; background-color: var(--border-color);">
+                                <i class="bi bi-image display-4" style="color: var(--text-muted);"></i>
+                            </div>
+                        }
+                    </div>
+                    <div class="col-md-9">
+                        <h5 class="fw-bold">@Model.Ad</h5>
+                        <small style="color: var(--text-muted);">
+                            <strong>Yazar:</strong> @(Model.Yazar ?? "-")<br />
+                            <strong>Tür:</strong> @(Model.Tur ?? "-")<br />
+                            <strong>Yayın Yılı:</strong> @(Model.YayinYili?.ToString() ?? "-")<br />
+                            <strong>Toplam Bölüm:</strong> @(Model.ToplamBolum?.ToString() ?? "-")
+                        </small>
+                    </div>
+                </div>
+
+                <hr />
+
+                <form asp-action="Duzenle" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="kayitId" value="@Model.Id" />
+                    <input type="hidden" id="toplamBolumValue" value="@(Model.ToplamBolum ?? 0)" />
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Okunan Bölüm</label>
+                            <div class="input-group">
+                                <input type="number" id="okunanBolumInput" name="okunanBolum"
+                                       value="@Model.OkunanBolum" min="0"
+                                       class="form-control" required />
+                                <span class="input-group-text">/ @(Model.ToplamBolum?.ToString() ?? "?")</span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Okuma Durumu</label>
+                            <select id="durumSelect" name="durum" class="form-select" required>
+                                <option value="0" selected="@(Model.Durum == OkumaDurumu.Okunacak)">Okunacak</option>
+                                <option value="1" selected="@(Model.Durum == OkumaDurumu.Okunuyor)">Okunuyor</option>
+                                <option value="2" selected="@(Model.Durum == OkumaDurumu.Tamamlandi)">Tamamlandı</option>
+                                <option value="3" selected="@(Model.Durum == OkumaDurumu.YarimBirakildi)">Yarım Bırakıldı</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Puan</label>
+                            <select name="puan" class="form-select">
+                                <option value="">Puan seç...</option>
+                                @for (int i = 1; i <= 10; i++)
+                                {
+                                    <option value="@i" selected="@(Model.Puan == i)">@i / 10</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-warning">
+                            <i class="bi bi-check-circle me-1"></i>@(yeni ? "Kaydet" : "Güncelle")
+                        </button>
+                        @if (yeni)
+                        {
+                            <a asp-action="Listem" class="btn btn-outline-secondary">
+                                <i class="bi bi-skip-forward me-1"></i>Şimdilik Geç
+                            </a>
+                        }
+                        else
+                        {
+                            <a asp-action="Detay" asp-route-kayitId="@Model.Id" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left me-1"></i>İptal
+                            </a>
+                        }
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const bolumInput = document.getElementById('okunanBolumInput');
+            const durumSelect = document.getElementById('durumSelect');
+            const toplamBolumValue = document.getElementById('toplamBolumValue');
+            const toplam = parseInt(toplamBolumValue?.value || '0', 10);
+
+            const OKUNACAK = '0';
+            const OKUNUYOR = '1';
+            const TAMAMLANDI = '2';
+            const YARIM_BIRAKILDI = '3';
+
+            if (!bolumInput || !durumSelect) return;
+
+            function normalize() {
+                let v = parseInt(bolumInput.value, 10);
+                if (isNaN(v) || v < 0) v = 0;
+
+                // Toplam biliniyorsa üst sınırı uygula ve Tamamlandı'ya çek
+                if (toplam > 0 && v >= toplam) {
+                    bolumInput.value = toplam;
+                    durumSelect.value = TAMAMLANDI;
+                    return;
+                }
+
+                bolumInput.value = v;
+
+                // Kullanıcı manuel olarak Yarım Bırakıldı seçtiyse durumu koru
+                if (durumSelect.value === YARIM_BIRAKILDI) return;
+
+                // 0 → Okunacak, 1+ → Okunuyor (Tamamlandı yukarıda zaten ele alındı)
+                durumSelect.value = (v === 0) ? OKUNACAK : OKUNUYOR;
+            }
+
+            bolumInput.addEventListener('input', normalize);
+            bolumInput.addEventListener('blur', normalize);
+
+            durumSelect.addEventListener('change', () => {
+                if (durumSelect.value === TAMAMLANDI && toplam > 0) {
+                    bolumInput.value = toplam;
+                }
+            });
+        })();
+    </script>
+}

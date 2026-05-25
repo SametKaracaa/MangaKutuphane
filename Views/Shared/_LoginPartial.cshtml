@@ -1,0 +1,57 @@
+@using Microsoft.AspNetCore.Identity
+@using MangaKutuphane.Models
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+
+@if (SignInManager.IsSignedIn(User))
+{
+    var currentUser = await UserManager.GetUserAsync(User);
+    var displayName = !string.IsNullOrWhiteSpace(currentUser?.TamAd)
+        ? currentUser.TamAd
+        : (currentUser?.Email?.Split('@')[0] ?? "Kullanıcı");
+    var isAdmin = currentUser != null && await UserManager.IsInRoleAsync(currentUser, "Admin");
+
+    <ul class="navbar-nav">
+        @if (isAdmin)
+        {
+            <li class="nav-item">
+                <a class="nav-link" asp-area="Admin" asp-controller="AdminManga" asp-action="Index"
+                   style="color: var(--navbar-text) !important;">
+                    <i class="bi bi-shield-lock me-1"></i>Admin Paneli
+                </a>
+            </li>
+        }
+        <li class="nav-item">
+            <span class="nav-link" style="color: var(--navbar-text) !important; opacity: 0.85;">
+                <i class="bi bi-person-circle me-1"></i>@displayName
+                @if (isAdmin)
+                {
+                    <span class="badge bg-danger ms-1">Admin</span>
+                }
+            </span>
+        </li>
+        <li class="nav-item">
+            <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="nav-link btn btn-link" style="color: var(--navbar-text) !important;">
+                    <i class="bi bi-box-arrow-right me-1"></i>Çıkış Yap
+                </button>
+            </form>
+        </li>
+    </ul>
+}
+else
+{
+    <ul class="navbar-nav">
+        <li class="nav-item">
+            <a class="nav-link" asp-area="" asp-controller="Account" asp-action="Login">
+                <i class="bi bi-box-arrow-in-right me-1"></i>Giriş Yap
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" asp-area="" asp-controller="Account" asp-action="Register">
+                <i class="bi bi-person-plus me-1"></i>Kayıt Ol
+            </a>
+        </li>
+    </ul>
+}

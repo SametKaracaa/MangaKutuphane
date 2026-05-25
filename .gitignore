@@ -1,0 +1,29 @@
+## .NET / Visual Studio
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+## Build / Publish
+[Dd]ebug/
+[Rr]elease/
+publish/
+*.pdb
+
+## Logs / Env
+*.log
+.env
+appsettings.*.local.json
+
+## OS
+Thumbs.db
+.DS_Store
+
+## AI tools
+.claude/
+.cursor/
+.continue/
+.aider*
